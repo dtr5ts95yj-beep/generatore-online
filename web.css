@@ -1,0 +1,19 @@
+/* GENERATORE BARCODE online - aggiunte per la pagina web */
+.avvio { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; background: var(--sfondo); }
+body.in-avvio .avvio { display: flex; }
+.avvio-scheda { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 420px; padding: 24px; }
+.avvio-scheda img { width: 84px; height: 84px; border-radius: 20px; }
+.avvio-nome { font-size: 22px; font-weight: 800; letter-spacing: .04em; color: var(--testo); }
+.avvio-testo { color: var(--testo-2); font-size: 14px; line-height: 1.45; }
+.avvio-gira { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--blu); animation: avvio-gira .9s linear infinite; }
+@keyframes avvio-gira { to { transform: rotate(360deg); } }
+
+.btn-drive.drive-ok svg { stroke: #30d158; }
+.btn-drive.drive-errore svg { stroke: #ff453a; }
+.btn-drive.drive-errore { color: #ff9f0a; }
+
+.passi-ponte { margin: 6px 0 14px 18px; padding: 0; color: var(--testo-2); font-size: 14px; line-height: 1.55; display: grid; gap: 8px; }
+.passi-ponte strong { color: var(--testo); }
+.passi-ponte a { color: var(--blu-scuro); }
+.btn-piccolo { padding: 4px 10px; font-size: 12px; min-height: 0; }
+.link-ponte { font-family: var(--mono, monospace); font-size: 12px; word-break: break-all; resize: none; width: 100%; }

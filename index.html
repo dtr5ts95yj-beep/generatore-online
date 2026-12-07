@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generatore Barcode</title>
+<link rel="icon" type="image/png" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
+<link rel="stylesheet" href="app.css?v=3.13.1">
+<link rel="stylesheet" href="web.css?v=3.13.1">
+<script>window.VERSIONE_WEB = "3.13.1";</script>
+</head>
+<body class="sez-elenco in-avvio">
+<div class="avvio" id="avvio"><div class="avvio-scheda"><img src="icona.png" alt=""><div class="avvio-nome">Generatore Barcode</div><div class="avvio-gira" aria-hidden="true"></div><div class="avvio-testo" id="avvio-testo">Carico…</div></div></div>
+<aside class="menu" id="menu">
+  <div class="menu-testa">
+    <h1><span class="titolo-1">GENERATORE</span><span class="titolo-2">BARCODE</span></h1>
+    <button class="menu-apri" id="btn-menu" type="button" title="Apri / chiudi il menu" aria-label="Apri o chiudi il menu">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <div class="programmi" id="programmi" role="radiogroup" aria-label="Programma" data-attivo="generatore">
+    <span class="programmi-cursore" aria-hidden="true"></span>
+    <button class="programma" type="button" role="radio" aria-checked="true" data-programma="generatore" title="Generatore barcode: incolla, controlla e stampa i fogli con i codici a barre">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12"/></svg>
+      <span class="programma-testo"><b>Barcode</b><small>Inventario</small></span>
+    </button>
+    <button class="programma" type="button" role="radio" aria-checked="false" data-programma="correzione" title="Correzione giacenze: confronta il file dell'AS400 con quello che hai contato">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 13l2 2 4-4"/></svg>
+      <span class="programma-testo"><b>Giacenze</b><small>Correzione</small></span>
+    </button>
+  </div>
+  <nav class="voci" role="tablist">
+    <button class="scheda attiva" data-gruppo="generatore" data-sezione="elenco" role="tab" type="button" title="ELENCO">
+      <svg class="ico voce-icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <span class="voce-testo">ELENCO</span><span class="contatore" id="cont-elenco" hidden>0</span>
+    </button>
+    <button class="scheda" data-gruppo="generatore" data-sezione="archivio" role="tab" type="button" title="ARCHIVIO">
+      <svg class="ico voce-icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="voce-testo">ARCHIVIO</span><span class="contatore" id="cont-archivio" hidden>0</span>
+    </button>
+    <button class="scheda" data-gruppo="generatore" data-sezione="stampa" role="tab" type="button" title="STAMPA">
+      <svg class="ico voce-icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>
+      <span class="voce-testo">STAMPA</span>
+    </button>
+    <button class="scheda" data-gruppo="correzione" data-sezione="appunti" role="tab" type="button" title="CORREZIONE GIACENZE">
+      <svg class="ico voce-icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 12l2 2 4-4"/><path d="M8 8h8"/></svg>
+      <span class="voce-testo">CORREZIONE GIACENZE</span>
+    </button>
+  </nav>
+  <div class="menu-piede">
+    <div class="memo"><strong>Archivio</strong>Ogni stampa diventa un foglio modificabile nell'archivio, salvato nel tuo Google Drive.</div>
+    <div class="memo"><strong>Scorciatoie</strong><kbd>Ctrl</kbd>+<kbd>V</kbd> incolla e importa<br><kbd>Ctrl</kbd>+<kbd>P</kbd> stampa · <kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla<br>Doppio clic per correggere</div>
+    <div class="marchio"><span class="marchio-nome">Andrea Canovi</span></div>
+    <footer class="piede">
+      <span id="piede"></span>
+      <button type="button" class="btn-aggiorna btn-drive" id="btn-drive">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>
+        <span id="drive-stato">Google Drive</span>
+      </button>
+    </footer>
+  </div>
+</aside>
+
+<div class="area">
+  <div class="barra-alta">
+    <div>
+      <div class="titolo-sezione" id="titolo-sezione">Elenco</div>
+      <div class="sottotitolo-sezione" id="sottotitolo-sezione">Incolla le righe del gestionale, controlla e stampa</div>
+    </div>
+    <div class="barra-alta-destra">
+      <div class="data-oggi" id="data-oggi"></div>
+      <button class="btn btn-blu" type="button" id="btn-vai-stampa">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>STAMPA
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================= ELENCO ============================= -->
+    <section class="sezione attiva" id="sezione-elenco">
+      <div class="banner-foglio" id="banner-foglio" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <div><b id="banner-titolo"></b><span id="banner-testo"></span></div>
+        <span class="badge" id="banner-stato"></span>
+        <button class="btn btn-blu btn-piccolo" type="button" id="btn-banner-salva">SALVA NELL'ARCHIVIO</button>
+        <button class="btn btn-verde btn-piccolo" type="button" id="btn-banner-stampa">STAMPA</button>
+        <button class="btn btn-grigio btn-piccolo" type="button" id="btn-chiudi-foglio">CHIUDI FOGLIO</button>
+      </div>
+
+      <div class="barra-importa" id="barra-importa">
+        <svg class="illustrazione" viewBox="0 0 120 150" aria-hidden="true">
+            <ellipse cx="60" cy="144" rx="42" ry="4" class="ill-ombra"/>
+            <rect x="22" y="14" width="76" height="122" rx="9" class="ill-corpo"/>
+            <rect x="28" y="20" width="64" height="28" rx="6" class="ill-insegna"/>
+            <path d="M48.5 28.5h-7a4.5 4.5 0 0 0-4.5 4.5v1a4.5 4.5 0 0 0 4.5 4.5h7v-6h-4" class="ill-lettere"/>
+            <path d="M55 28.5v10h7a3 3 0 0 0 0-6h-7m7 0a2.5 2.5 0 0 0 0-4h-7" class="ill-lettere"/>
+            <rect x="28" y="54" width="64" height="50" rx="4" class="ill-etichetta"/>
+            <g class="ill-barre"><rect x="34" y="60" width="3" height="32"/><rect x="39" y="60" width="1.6" height="32"/><rect x="43" y="60" width="4" height="32"/><rect x="49" y="60" width="1.6" height="32"/><rect x="53" y="60" width="2.4" height="32"/><rect x="58" y="60" width="4" height="32"/><rect x="64" y="60" width="1.6" height="32"/><rect x="68" y="60" width="3" height="32"/><rect x="73" y="60" width="1.6" height="32"/><rect x="77" y="60" width="4" height="32"/><rect x="83" y="60" width="2.4" height="32"/></g>
+            <rect x="44" y="96" width="32" height="4" rx="2" class="ill-riga"/>
+            <rect x="28" y="110" width="28" height="18" rx="4" class="ill-qta-et"/>
+            <rect x="60" y="110" width="32" height="18" rx="4" class="ill-qta"/>
+            <circle cx="96" cy="18" r="13" class="ill-spunta-fondo"/>
+            <path d="M90 18l4 4 8-8" class="ill-spunta"/>
+          </svg>
+        <div class="barra-importa-testo">
+          <b><span class="passo-n">1</span>Importa le righe</b>
+          <span>Premi <strong>IMPORTA</strong> e incolla il testo del gestionale, oppure scegli un PDF (DDT, ordine, proposta).</span>
+        </div>
+        <button class="btn-importa-hero" type="button" id="btn-apri-importa" title="Apre la finestra per incollare le righe">
+          <span class="btn-importa-icona" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span>
+          <span>IMPORTA</span>
+          <kbd>Ctrl+I</kbd>
+        </button>
+      </div>
+
+      <template id="tpl-illustrazione"><svg class="illustrazione" viewBox="0 0 120 150" aria-hidden="true">
+            <ellipse cx="60" cy="144" rx="42" ry="4" class="ill-ombra"/>
+            <rect x="22" y="14" width="76" height="122" rx="9" class="ill-corpo"/>
+            <rect x="28" y="20" width="64" height="28" rx="6" class="ill-insegna"/>
+            <path d="M48.5 28.5h-7a4.5 4.5 0 0 0-4.5 4.5v1a4.5 4.5 0 0 0 4.5 4.5h7v-6h-4" class="ill-lettere"/>
+            <path d="M55 28.5v10h7a3 3 0 0 0 0-6h-7m7 0a2.5 2.5 0 0 0 0-4h-7" class="ill-lettere"/>
+            <rect x="28" y="54" width="64" height="50" rx="4" class="ill-etichetta"/>
+            <g class="ill-barre"><rect x="34" y="60" width="3" height="32"/><rect x="39" y="60" width="1.6" height="32"/><rect x="43" y="60" width="4" height="32"/><rect x="49" y="60" width="1.6" height="32"/><rect x="53" y="60" width="2.4" height="32"/><rect x="58" y="60" width="4" height="32"/><rect x="64" y="60" width="1.6" height="32"/><rect x="68" y="60" width="3" height="32"/><rect x="73" y="60" width="1.6" height="32"/><rect x="77" y="60" width="4" height="32"/><rect x="83" y="60" width="2.4" height="32"/></g>
+            <rect x="44" y="96" width="32" height="4" rx="2" class="ill-riga"/>
+            <rect x="28" y="110" width="28" height="18" rx="4" class="ill-qta-et"/>
+            <rect x="60" y="110" width="32" height="18" rx="4" class="ill-qta"/>
+            <circle cx="96" cy="18" r="13" class="ill-spunta-fondo"/>
+            <path d="M90 18l4 4 8-8" class="ill-spunta"/>
+          </svg></template>
+
+      <div class="kpi-riga">
+        <div class="kpi kpi-filtro kpi-articoli" data-filtro="tutti" role="button" tabindex="0" aria-pressed="false" title="Mostra tutte le righe e porta alla tabella (con SVUOTA TUTTO)"><div class="kpi-chip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div><div class="kpi-etichetta">Articoli</div><div class="kpi-valore" id="kpi-articoli">0</div></div></div>
+        <div class="kpi kpi-filtro" data-filtro="verifica" role="button" tabindex="0" aria-pressed="false" title="Mostra solo le righe da verificare (clic di nuovo per vederle tutte)"><div class="kpi-chip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg></div><div><div class="kpi-etichetta">Da verificare <span class="kpi-filtro-segno">FILTRO</span></div><div class="kpi-valore" id="kpi-verifica">0</div></div></div>
+        <div class="kpi kpi-filtro" data-filtro="doppi" role="button" tabindex="0" aria-pressed="false" title="Mostra solo i codici ripetuti (clic di nuovo per vederli tutti)"><div class="kpi-chip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div><div><div class="kpi-etichetta">Codici doppi <span class="kpi-filtro-segno">FILTRO</span></div><div class="kpi-valore" id="kpi-doppi">0</div></div></div>
+      </div>
+
+      <div class="pannello">
+        <div class="pannello-testa">
+          <h3><span class="passo-n">2</span>Controlla <span class="passo-aiuto">doppio clic su una riga per correggerla</span></h3>
+          <span class="filtro-attivo" id="filtro-attivo" hidden>
+            <span id="filtro-attivo-testo"></span>
+            <button type="button" id="btn-togli-filtro" title="Mostra tutte le righe" aria-label="Togli il filtro">✕</button>
+          </span>
+          <div class="gruppo">
+            <label for="cerca" hidden>Cerca</label>
+            <input class="campo cerca" id="cerca" type="search" placeholder="Cerca codice o descrizione  (Ctrl+F)">
+            <label for="ordine" hidden>Ordine</label>
+            <select class="campo" id="ordine">
+              <option value="incollato">Ordine incollato</option>
+              <option value="codice">Per codice</option>
+              <option value="descrizione">Per descrizione</option>
+            </select>
+            <button class="btn btn-blu btn-piccolo" type="button" id="btn-nuovo">+ NUOVO ARTICOLO</button>
+            <button class="btn btn-grigio btn-piccolo" type="button" id="btn-modifica">MODIFICA</button>
+            <button class="btn btn-grigio btn-piccolo" type="button" id="btn-elimina">ELIMINA</button>
+            <button class="btn btn-rosso-chiaro btn-piccolo" type="button" id="btn-svuota" title="Toglie tutte le righe dal foglio di lavoro (ANNULLA le riporta)">SVUOTA TUTTO</button>
+            <button class="btn btn-grigio btn-piccolo" type="button" id="btn-annulla">ANNULLA</button>
+          </div>
+        </div>
+        <div class="tabella-box">
+          <table class="tabella" id="tabella">
+            <thead><tr><th class="c-n">N.</th><th>Codice</th><th>Descrizione</th><th class="c-bar">Barcode</th><th class="c-qta">Q.tà</th></tr></thead>
+            <tbody id="corpo"></tbody>
+          </table>
+          <div class="vuoto" id="vuoto"><strong>Nessun articolo</strong>Premi <b>IMPORTA</b> in alto e incolla le righe, oppure apri un foglio dall'archivio.</div>
+        </div>
+      </div>
+
+      <div class="barra-stampa" id="barra-stampa">
+        <div class="barra-stampa-passo"><span class="passo-n">3</span><b>Stampa</b></div>
+        <div class="barra-stampa-info" id="barra-stampa-info"></div>
+        <button type="button" class="btn-stampa-grande" id="btn-stampa-rapida" title="Apre l'anteprima del foglio da stampare">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>
+          <span>STAMPA</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================= ARCHIVIO ============================= -->
+    <section class="sezione" id="sezione-archivio">
+      <div class="arch-griglia">
+        <div class="pannello arch-cartelle">
+          <div class="pannello-testa"><h3>Cartelle</h3></div>
+          <div id="lista-cartelle" class="lista-cartelle"></div>
+          <button class="btn btn-blu" type="button" id="btn-nuova-cartella" style="width:100%; margin-top:12px">+ NUOVA CARTELLA</button>
+          <div class="nota" style="margin-top:12px">Trascina un foglio su una cartella per spostarlo.</div>
+        </div>
+        <div class="pannello">
+          <div class="pannello-testa">
+            <h3 id="arch-titolo">Tutti i fogli</h3>
+            <div class="gruppo">
+              <label for="cerca-arch" hidden>Cerca nell'archivio</label>
+              <input class="campo cerca" id="cerca-arch" type="search" placeholder="Cerca un foglio">
+            </div>
+          </div>
+          <div class="tabella-box" style="max-height: calc(100vh - 230px)">
+            <table class="tabella">
+              <thead><tr><th>Foglio</th><th class="num">Articoli</th><th class="num">Pezzi</th><th>Date</th><th class="azioni-col"></th></tr></thead>
+              <tbody id="corpo-arch"></tbody>
+            </table>
+            <div class="vuoto" id="vuoto-arch"></div>
+          </div>
+          <div class="nota" id="percorso-arch" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= APPUNTI INVENTARIO ========================= -->
+    <section class="sezione" id="sezione-appunti">
+      <div class="appunti-sezione">
+        <div class="appunti-titolo">
+          <h2>Correzione giacenze</h2>
+          <p class="nota">Confronta il file del computer con i conteggi del lettore e stampa il foglio da correggere.</p>
+        </div>
+
+        <div class="appunti-passo">
+          <span class="passo-n">1</span>
+          <div class="appunti-passo-corpo">
+            <strong>Carica il file del computer</strong>
+            <p class="nota">Il file Excel delle giacenze esportato dall'AS400: .xls, .xlsx o .csv. Se un .xls non si legge direttamente, il programma lo fa convertire da Excel in automatico.</p>
+            <div class="appunti-carica">
+              <button class="btn btn-blu" id="btn-appunti-file" type="button">SCEGLI IL FILE EXCEL</button>
+              <input type="file" id="appunti-file" accept=".xls,.xlsx,.xlsm,.csv,.txt,.htm,.html,.xml" hidden>
+              <span class="nota" id="appunti-info">Nessun file caricato.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="appunti-passo">
+          <span class="passo-n">2</span>
+          <div class="appunti-passo-corpo">
+            <div class="appunti-passo-testa">
+              <div>
+                <strong>Incolla i conteggi del lettore</strong>
+                <p class="nota">Incolla qui le righe contate, oppure prendile da un PDF (o trascinalo qui). Il testo incollato è il padrone: nel foglio compaiono solo i codici presenti anche nel file.</p>
+              </div>
+              <div class="incolla-sorgenti">
+              <button class="btn-pdf" id="btn-appunti-pdf-in" type="button" title="DDT, ordine o proposta in PDF: aggiunge codice, descrizione e quantità alle righe contate">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></svg>
+                <span><b>DA PDF</b><small>DDT · ordine · proposta</small></span>
+              </button>
+              </div>
+              <input type="file" id="appunti-pdf-in" accept=".pdf,application/pdf" hidden>
+            </div>
+            <textarea class="campo" id="appunti-testo" data-file-ok rows="7" spellcheck="false" placeholder="Incolla qui i conteggi del lettore"></textarea>
+          </div>
+        </div>
+
+        <div class="appunti-passo">
+          <span class="passo-n">3</span>
+          <div class="appunti-passo-corpo">
+            <strong>Scegli l'ordine e stampa</strong>
+            <div class="appunti-opzioni">
+              <label><span class="etichetta">Mettere prima</span>
+                <select class="campo" id="appunti-segno">
+                  <option value="tutti">Ordine normale</option>
+                  <option value="positivi">I positivi</option>
+                  <option value="negativi">I negativi</option>
+                </select></label>
+              <label><span class="etichetta">Titolo del foglio</span><input class="campo" id="appunti-titolo" type="text"></label>
+              <label class="interruttore" title="Le righe dove contato e computer coincidono non vanno nel foglio">
+                <input type="checkbox" id="appunti-escludi-zero">
+                <span class="interruttore-pista" aria-hidden="true"></span>
+                <span class="interruttore-testo"><b>Escludi differenza 0</b><small id="appunti-zero-conta">nessuna riga a 0</small></span>
+              </label>
+              <button class="btn btn-verde" id="btn-appunti-stampa" type="button" title="Manda il foglio alla stampante (Ctrl+P)">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>STAMPA</button>
+              <button class="btn btn-blu" id="btn-appunti-pdf" type="button">SALVA PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pannello" style="margin-top:16px">
+        <div class="pannello-testa"><h3>Anteprima della correzione</h3></div>
+        <div class="tabella-box">
+          <table class="tabella" id="tabella-appunti">
+            <thead><tr>
+              <th data-chiave="codice" class="ordinabile">Codice</th>
+              <th data-chiave="descrizione" class="ordinabile">Descrizione</th>
+              <th data-chiave="giacenza" class="num ordinabile">Giacenza computer</th>
+              <th data-chiave="contata" class="num ordinabile">Contata</th>
+              <th data-chiave="differenza" class="num ordinabile">Differenza</th>
+              <th class="azioni-col"></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="appunti-totali" id="appunti-totali" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============================= STAMPA ============================= -->
+    <section class="sezione" id="sezione-stampa">
+      <div class="stampa-griglia">
+        <div class="stampa-opzioni">
+          <div class="pannello" style="margin:0">
+            <div class="pannello-testa"><h3><span class="passo-n">3</span>Stampa</h3></div>
+            <div style="display:grid; gap:14px">
+              <label><span class="etichetta">Titolo del foglio</span><input class="campo" id="titolo" type="text"></label>
+              <label><span class="etichetta">Salva nell'archivio in</span>
+                <select class="campo" id="cartella-stampa"><option value="">Archivio (nessuna cartella)</option></select></label>
+              <label><span class="etichetta">Ordine delle righe</span>
+                <select class="campo" id="ordine-stampa">
+                  <option value="incollato">Ordine incollato</option>
+                  <option value="codice">Per codice</option>
+                  <option value="descrizione">Per descrizione</option>
+                </select></label>
+              <div class="riepilogo-stampa">
+                <div><b id="rs-articoli">0</b><span>Articoli</span></div>
+                <div><b id="rs-pezzi">0</b><span>Pezzi</span></div>
+                <div><b id="rs-pagine">0</b><span>Pagine A4</span></div>
+              </div>
+              <button class="btn btn-verde btn-grande" type="button" id="btn-stampa">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>STAMPA</button>
+              <div class="gruppo" style="display:grid; grid-template-columns:1fr 1fr">
+                <button class="btn btn-grigio" type="button" id="btn-apri-pdf">APRI PDF</button>
+                <button class="btn btn-grigio" type="button" id="btn-salva-pdf">SALVA PDF</button>
+              </div>
+              <button class="btn btn-grigio" type="button" id="btn-salva-archivio">SALVA NELL'ARCHIVIO SENZA STAMPARE</button>
+              <div class="nota">Con la stampa il foglio va nell'archivio e il foglio di lavoro si svuota, pronto per il prossimo.</div>
+            </div>
+          </div>
+          <div id="avvisi-stampa"></div>
+        </div>
+        <div>
+          <div class="anteprima" id="anteprima"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="finestre"></div>
+<script src="py/pyodide.js"></script>
+<script src="motore.js?v=3.13.1"></script>
+<script src="archivio.js?v=3.13.1"></script>
+<script src="app.js?v=3.13.1"></script>
+<script src="web.js?v=3.13.1"></script>
+</body>
+</html>
